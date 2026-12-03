@@ -1,7 +1,7 @@
 """Model code for the IS755 knee MRI demo (no Streamlit here, so it can be tested on its own).
 
-The demo runs one model: the fusion from knee-fusion-eval v3.
-  image  = ConvNeXt-Tiny (knee-image-baseline v8): 24 channels (12 sagittal + 12 coronal, 224x224),
+The demo runs one model: the fusion from knee-fusion-eval v4.
+  image  = DenseNet121 (knee-image-baseline v19): 24 channels (12 sagittal + 12 coronal, 224x224),
            per-study z-score, average of plain + left-right flipped input, average of the 5 fold models.
   text   = TF-IDF (char 3-5 + word 1-2) + Linear SVM (C=0.2, balanced), average of 5 fold models.
   fusion = each score -> percentile rank among the out-of-fold scores of the training studies;
@@ -67,8 +67,8 @@ def load_image_models():
     torch.set_grad_enabled(False)
     nets = []
     for f in range(5):
-        net = timm.create_model("convnext_tiny", pretrained=False, in_chans=2 * N_SLICES, num_classes=12)
-        sd = torch.load(MODELS / f"image_convnext_tiny_v8_fold{f}_fp16.pt", map_location="cpu")
+        net = timm.create_model("densenet121", pretrained=False, in_chans=2 * N_SLICES, num_classes=12)
+        sd = torch.load(MODELS / f"image_densenet121_v19_fold{f}_fp16.pt", map_location="cpu")
         net.load_state_dict({k: v.float() for k, v in sd.items()})
         nets.append(net.eval())
     return nets
